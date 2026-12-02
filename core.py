@@ -19,6 +19,10 @@ class QuizError(Exception):
     pass
 
 
+def valid_key(key: str) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9_.\-]{20,}", key))
+
+
 def page_count(pdf: bytes) -> int:
     try:
         n = len(PdfReader(io.BytesIO(pdf)).pages)

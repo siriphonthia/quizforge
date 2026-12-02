@@ -18,7 +18,17 @@ def secret_key():
 with st.sidebar:
     st.header("ตั้งค่า")
     typed = st.text_input("Gemini API key", type="password", help="ขอได้ที่ aistudio.google.com")
-    api_key = typed or os.getenv("GEMINI_API_KEY", "") or secret_key()
+    api_key, source = "", ""
+    for value, name in ((typed, "ช่อง API key ด้านบน"), (os.getenv("GEMINI_API_KEY", ""), "ตัวแปรระบบ GEMINI_API_KEY"),
+                        (secret_key(), "Secrets")):
+        if str(value).strip():
+            api_key, source = str(value).strip(), name
+            break
+    if api_key and not core.valid_key(api_key):
+        st.error(f"key ใน{source} ไม่ถูกต้อง: มีตัวอักษรไทย ช่องว่าง หรือสัญลักษณ์ที่ใช้ไม่ได้ ให้ก๊อป key จริงจาก AI Studio มาใส่ใหม่")
+        api_key = ""
+    elif api_key:
+        st.caption(f"✅ ใช้ key จาก{source}")
     model = st.selectbox("โมเดล", core.MODELS)
     language = st.selectbox("ภาษาข้อสอบ", ["ไทย", "อังกฤษ"])
     st.info("เนื้อหาใน PDF จะถูกส่งไปประมวลผลที่ Gemini API อย่าอัปโหลดข้อมูลส่วนบุคคลหรือเอกสารลับ")
