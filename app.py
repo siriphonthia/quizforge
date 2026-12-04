@@ -67,11 +67,15 @@ with t1:
                 n_short = b.number_input("อัตนัยสั้น (ข้อ)", 0, 10, 3)
                 total = int(n_mcq + n_short)
                 c, d, e = st.columns(3)
-                easy = int(c.number_input("ง่าย", 0, total, round(total * 0.3)))
-                med = int(d.number_input("ปานกลาง", 0, total - easy, min(round(total * 0.5), total - easy)))
-                hard = total - easy - med
-                e.metric("ยาก (คำนวณให้)", hard)
-                if st.button("🚀 สร้างข้อสอบ", type="primary", disabled=not api_key or total == 0):
+                d_easy = round(total * 0.3)
+                d_med = min(round(total * 0.5), total - d_easy)
+                easy = int(c.number_input("ง่าย", 0, 40, d_easy))
+                med = int(d.number_input("ปานกลาง", 0, 40, d_med))
+                hard = int(e.number_input("ยาก", 0, 40, total - d_easy - d_med))
+                diff_sum = easy + med + hard
+                if diff_sum != total:
+                    st.warning(f"ระดับความยากรวม {diff_sum} ข้อ ต้องเท่ากับ {total}")
+                if st.button("🚀 สร้างข้อสอบ", type="primary", disabled=not api_key or total == 0 or diff_sum != total):
                     with st.status("กำลังทำงาน", expanded=True) as status:
                         t0 = time.time()
                         qs, stats = core.generate_quiz(ai, pdf, n_pages, chosen, int(n_mcq), int(n_short),
